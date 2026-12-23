@@ -4,7 +4,7 @@ Check whether you already own a game before buying it again. This Microsoft Edge
 
 ## Install in Microsoft Edge
 
-1. On the repository page, select **Code → Download ZIP**. If you already have the **Multiplatform-Game-Library-0.4.1-Edge.zip** package, use that instead.
+1. Download [Multiplatform Game Library v0.4.1 for Edge](downloads/Multiplatform-Game-Library-0.4.1-Edge.zip?raw=true). If GitHub opens a file preview, click **Download raw file**.
 2. Extract the ZIP to a permanent folder. Edge loads the extension from that folder, so keep it in place.
 3. In desktop Edge, open `edge://extensions` and turn on **Developer mode**.
 4. Click **Load unpacked** and select the **extension** folder containing `manifest.json`. If you downloaded the source, open the outer project folder first.
