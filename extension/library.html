@@ -1,0 +1,249 @@
+<!doctype html><meta charset="utf-8" /><title>Game library</title>
+<style>
+  body {
+    background: #10151e;
+    color: #eff4ff;
+    font: 16px/1.55 system-ui;
+    max-width: 940px;
+    margin: 5vh auto;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 38px;
+    letter-spacing: -1px;
+    margin: 4px 0;
+  }
+  small,
+  a,
+  b {
+    color: #79e7be;
+  }
+  section,
+  details {
+    background: #1b2431;
+    border: 1px solid #303e52;
+    border-radius: 15px;
+    padding: 18px;
+    margin: 12px 0;
+  }
+  section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  article {
+    flex: 1;
+    min-width: 180px;
+  }
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    padding: 9px 13px;
+    border: 1px solid #445369;
+    border-radius: 8px;
+    background: #151d29;
+    color: inherit;
+    margin: 6px 0;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  button:hover {
+    border-color: #79e7be;
+  }
+  button:disabled {
+    opacity: 0.45;
+  }
+  textarea,
+  input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  strong {
+    display: block;
+  }
+  p,
+  article {
+    color: #b9c7dc;
+  }
+  button.primary {
+    background: #79e7be;
+    color: #10251f;
+    font-weight: bold;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid #303e52;
+  }
+  ul {
+    padding: 0;
+  }
+  nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  nav button[aria-pressed="true"] {
+    color: #79e7be;
+    border-color: #79e7be;
+    background: #17332f;
+  }
+  #exportEpic {
+    font-size: 14px;
+  }
+  dialog {
+    background: #1b2431;
+    color: inherit;
+    border: 1px solid #445369;
+    border-radius: 16px;
+    width: min(540px, 85vw);
+    padding: 24px;
+  }
+  dialog::backdrop {
+    background: #0009;
+  }
+  dialog div {
+    max-height: 48vh;
+    overflow: auto;
+  }
+  dialog label {
+    display: block;
+    padding: 6px;
+    border-bottom: 1px solid #303e52;
+  }
+  dialog input {
+    width: auto;
+    margin-right: 12px;
+    accent-color: #79e7be;
+  }
+  #sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 12px 0;
+  }
+  #sources input {
+    width: auto;
+    accent-color: #79e7be;
+    margin-right: 6px;
+  }
+  #interval {
+    width: 110px;
+  }
+  #next {
+    float: right;
+  }
+  #results {
+    white-space: pre-line;
+    color: #bac8db;
+    font-size: 14px;
+  }
+  #syncNote,
+  #backupNote {
+    display: block;
+    color: #79e7be;
+  }
+</style>
+<small>LOCAL COLLECTION &nbsp; / &nbsp; EDGE</small>
+<h1>Game library</h1>
+<p>
+  Sign in on each store, then sync here. Review Epic orders for add-ons and
+  refunds. Sync replaces that store’s saved list after confirmation.
+</p>
+<section></section>
+<button id="exportEpic" disabled>Download EpicGamesLibrary.txt</button>
+<div role="status"></div>
+<details id="manual">
+  <summary>Edit a library or paste titles</summary>
+  <select aria-label="Platform"></select>
+  <button id="readEpic">Read open purchases</button>
+  <textarea
+    rows="8"
+    placeholder="One game per line"
+    aria-label="Game titles"
+  ></textarea>
+  <button class="primary" id="save">Save list</button> Clear all lines to remove
+  this library.
+</details>
+<details id="automatic">
+  <summary>Auto-sync <small id="next">Off</small></summary>
+  <form id="schedule">
+    <p>
+      Choose platforms to check while Edge is running. New games are added
+      without deleting saved titles. Clear all boxes and save to turn it off.
+    </p>
+    <div id="sources"></div>
+    <label
+      >Every
+      <input
+        type="number"
+        id="interval"
+        min="15"
+        max="43200"
+        step="1"
+        required
+        value="1440"
+      />
+      minutes</label
+    >
+    · 60 hourly, 1440 daily, 10080 weekly
+    <p>
+      Use the same signed-in accounts in this Edge profile. Nintendo opens a
+      temporary background Orders tab. Automatic imports skip manual review.
+      PlayStation is manual only.
+    </p>
+    <button class="primary">Save schedule</button>
+    <button type="button" id="runNow" disabled>Run saved schedule now</button>
+    <output id="syncNote"></output>
+    <div id="results"></div>
+  </form>
+</details>
+<details id="backups">
+  <summary>Backup &amp; restore</summary>
+  <p>
+    Download all saved libraries, Steam IDs and excluded titles as a plain JSON
+    file. Restore replaces only the platforms in the file after confirmation.
+    Sync settings and sign-ins stay on this device.
+  </p>
+  <button id="backup" class="primary">Download backup</button>
+  <button id="restore">Restore from JSON</button
+  ><input hidden type="file" id="file" accept=".json,application/json" /><output
+    id="backupNote"
+  ></output>
+</details>
+<nav aria-label="Library views">
+  <button id="all" aria-pressed="true">All games</button>
+  <button id="duplicates" aria-pressed="false">Duplicates</button>
+  <button id="single" aria-pressed="false">One platform</button>
+</nav>
+<h2></h2>
+<input
+  type="search"
+  placeholder="Search games or platforms"
+  aria-label="Search"
+/>
+<ul></ul>
+<dialog id="reviewNintendo">
+  <form method="dialog">
+    <h3>Review Nintendo games</h3>
+    <p>
+      Uncheck any add-ons or other non-game items. Saving replaces your Nintendo
+      list.
+    </p>
+    <div></div>
+    <button value="cancel">Cancel</button>
+    <button class="primary" id="confirmNintendo" value="save">
+      Save titles
+    </button>
+  </form>
+</dialog>
+<script src="match.js"></script>
+<script src="imports.js"></script>
+<script src="library.js"></script>
+<script src="settings.js"></script>

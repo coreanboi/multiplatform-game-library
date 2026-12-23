@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "version": "0.4.1",
+  "name": "Multiplatform Game Library",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://store.steampowered.com/*",
+    "https://api.steampowered.com/*",
+    "https://www.gog.com/*",
+    "https://accounts.epicgames.com/*",
+    "https://www.nintendo.com/*"
+  ],
+  "action": {
+    "default_title": "Open game library"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://store.steampowered.com/app/*",
+        "https://store.epicgames.com/*"
+      ],
+      "js": ["match.js", "badge.js"]
+    },
+    {
+      "matches": ["https://accounts.epicgames.com/account/transactions*"],
+      "js": ["purchases.js"]
+    },
+    {
+      "matches": [
+        "https://www.nintendo.com/us/orders/",
+        "https://www.nintendo.com/us/orders/?*",
+        "https://www.nintendo.com/us/orders",
+        "https://www.nintendo.com/us/orders?*"
+      ],
+      "js": ["nintendo.js"]
+    }
+  ]
+}
