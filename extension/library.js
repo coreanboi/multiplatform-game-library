@@ -11,7 +11,31 @@ function edit() {
   $("textarea").value = data[$("select").value]?.games.join("\n") || "";
 }
 let view = "all";
+function storeLink(game, platform, text, steamIds) {
+  const anchor = document.createElement("a");
+  const epic = platform === "Epic Games";
+  const id = steamIds.get(key(game));
+  const query = encodeURIComponent(game);
+  anchor.href = epic
+    ? "https://store.epicgames.com/en-US/browse?q=" +
+      query +
+      "&sortBy=relevancy&sortDir=DESC&count=40#mgl-open"
+    : id
+      ? "https://store.steampowered.com/app/" + id + "/"
+      : "https://store.steampowered.com/search/?term=" + query;
+  anchor.textContent = text;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  anchor.title =
+    (epic || id ? "Open on " : "Search on ") + platform + " · " + game;
+  return anchor;
+}
 function search() {
+  const steamIds = new Map();
+  for (const [id, title] of Object.entries(data.Steam?.appIds || {})) {
+    const k = key(title);
+    steamIds.set(k, steamIds.has(k) ? null : id);
+  }
   const groups = new Map();
   for (const [store, { games }] of Object.entries(data)) {
     for (const game of games) {
@@ -46,8 +70,17 @@ function search() {
   for (const { game, stores } of lists[view]) {
     const li = document.createElement("li"),
       label = document.createElement("b");
-    label.textContent = [...stores].join(" · ");
-    li.append(game + " ", label);
+    for (const platform of stores) {
+      if (label.childNodes.length) label.append(" · ");
+      label.append(
+        ["Steam", "Epic Games"].includes(platform)
+          ? storeLink(game, platform, platform, steamIds)
+          : platform,
+      );
+    }
+    const preferred =
+      stores.has("Steam") || !stores.has("Epic Games") ? "Steam" : "Epic Games";
+    li.append(storeLink(game, preferred, game, steamIds), " ", label);
     if (
       li.textContent
         .toLowerCase()

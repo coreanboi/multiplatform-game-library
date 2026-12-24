@@ -149,7 +149,40 @@
     display: block;
     color: #79e7be;
   }
+  li > a {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  li b {
+    text-align: right;
+    flex-shrink: 0;
+    max-width: 48%;
+  }
+  li a {
+    text-decoration: none;
+  }
+  li a:hover,
+  li a:focus-visible {
+    color: #a2ffde;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  #versions {
+    float: right;
+    font-size: 13px;
+  }
+  #versions button {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
 </style>
+<div id="versions">
+  <span id="version"></span>
+  <button id="checkVersion">Check for updates</button>
+  <a id="newVersion" hidden target="_blank" rel="noreferrer" href="#"
+    >Download update ↗</a
+  >
+</div>
 <small>LOCAL COLLECTION &nbsp; / &nbsp; EDGE</small>
 <h1>Game library</h1>
 <p>

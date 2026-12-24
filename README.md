@@ -4,7 +4,7 @@ Check whether you already own a game before buying it again. This Microsoft Edge
 
 ## Install in Microsoft Edge
 
-1. Download [Multiplatform Game Library v0.4.1 for Edge](downloads/Multiplatform-Game-Library-0.4.1-Edge.zip?raw=true). If GitHub opens a file preview, click **Download raw file**.
+1. Download [Multiplatform Game Library v0.5.0 for Edge](downloads/Multiplatform-Game-Library-0.5.0-Edge.zip?raw=true). If GitHub opens a file preview, click **Download raw file**.
 2. Extract the ZIP to a permanent folder. Edge loads the extension from that folder, so keep it in place.
 3. In desktop Edge, open `edge://extensions` and turn on **Developer mode**.
 4. Click **Load unpacked** and select the **extension** folder containing `manifest.json`. If you downloaded the source, open the outer project folder first.
@@ -62,6 +62,45 @@ The library tab can be closed. Runs may be delayed while Edge is closed or the d
 - **Restore** — Choose **Restore from JSON** and review the platform counts. Confirm to replace the listed libraries. Other platforms, sign-ins and scheduling settings stay unchanged.
 - **Update** — Back up first. Replace the files in the same extension folder, open `edge://extensions`, click **Reload** and refresh the library and store tabs. Removing the extension can erase local data.
 
+## Open a store page from the library
+
+Click a title to open a new tab. Steam is preferred when both Steam and Epic are listed. Click the **Steam** or **Epic Games** text on the right to choose a specific store. These links work in every library view.
+
+- Steam uses a unique saved app ID when possible. If the ID is missing or ambiguous, the link opens Steam search. Titles found only on other platforms also open Steam search.
+- Epic opens the English US store search. If one exact normalized title appears in the results, the extension opens that product. Otherwise, pick a result yourself. This behavior only applies to searches started with the extension’s special link.
+
+## Extension updates
+
+Starting with v0.5.0, the extension checks the public GitHub repository at startup and every six hours while Edge is running. Click **Check for updates** to check immediately. A **NEW** badge and **Download update** link appear for a higher version in `downloads/latest.json`. GitHub receives a public metadata request without credentials or library data. A store search sends the chosen title to that store.
+
+Edge cannot install a GitHub ZIP directly over an unpacked extension. You can use the manual update steps above or opt into the Windows helper below. Library auto-sync and extension updates are independent.
+
+### Optional Windows automatic installation
+
+1. Back up your library. Install v0.5.0 once in the existing folder and reload in Edge.
+2. Save [Update-Library.ps1](Update-Library.ps1?raw=true) **beside** the folder named `extension`, so the script and the folder share a parent directory. Keep that directory private and writable by your Windows account. Use a dedicated extension folder with no unrelated files.
+3. Review the script before running it. Installing it means you trust this repository to supply future extension code. The checksum detects damage, but cannot protect against a compromised repository. If PowerShell policy blocks scripts, use manual updates.
+4. Open PowerShell in that parent directory. Run the first command to check once. Run the second to register a daily task for your Windows account.
+
+```powershell
+.\Update-Library.ps1
+.\Update-Library.ps1 -Install
+```
+
+The task checks at noon local time or when available after a missed run. It downloads a higher published version, checks its SHA-256 digest and manifest, then swaps in the new folder. It skips updates with additional requested permissions or unexpected files. Use a manual update for those. Changes you make inside extension code may be replaced.
+
+Edge can pick up new files at its next version check when the extension library tab is closed and scheduled sync is idle. If the old version still appears, click **Reload** at `edge://extensions` or restart Edge. Refresh existing store tabs.
+
+To remove the scheduled task, run this before moving or deleting the script.
+
+```powershell
+.\Update-Library.ps1 -Uninstall
+```
+
+### Publishing an update
+
+Bump the three-part version in `extension/manifest.json`, run the tests, then run `python3 package.py`. Commit the extension changes, new ZIP and `downloads/latest.json` together to the main branch. Only published versions trigger updates. Keep the helper separate from the extension ZIP.
+
 ## Privacy and permissions
 
 The extension stores your library, sync preferences, results and bubble position in the current Edge profile. It uses existing browser sessions to request store data. It has no analytics or separate library server. It does not save store passwords or session cookies.
@@ -86,6 +125,7 @@ npm install --no-save playwright
 npx playwright install chromium
 node test.cjs
 node schedule.test.cjs
+node updates.test.cjs
 ```
 
 Set the `CHROMIUM` environment variable to use an existing Chromium executable. Tests simulate store responses and browser extension APIs. They do not require personal accounts.

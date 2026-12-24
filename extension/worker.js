@@ -1,4 +1,4 @@
-importScripts("match.js", "imports.js", "schedule.js");
+importScripts("match.js", "imports.js", "schedule.js", "updates.js");
 chrome.action.onClicked.addListener(() =>
   chrome.tabs.create({ url: "library.html" }),
 );

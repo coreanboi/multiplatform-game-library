@@ -195,3 +195,40 @@ chrome.storage.onChanged.addListener(async (changes) => {
   search();
 });
 showSchedule(true);
+
+async function displayVersion() {
+  const version = chrome.runtime.getManifest().version;
+  const { updateInfo } = await local.get("updateInfo");
+  const available = updateInfo?.installed === version && updateInfo.available;
+  $("#version").textContent = available
+    ? "Update available · v" + updateInfo.version
+    : "v" + version;
+  $("#newVersion").hidden = !available;
+  if (available)
+    $("#newVersion").href =
+      updateInfo.repo +
+      "/raw/refs/heads/main/downloads/Multiplatform-Game-Library-" +
+      updateInfo.version +
+      "-Edge.zip";
+}
+if (chrome.runtime?.getManifest) {
+  displayVersion();
+  chrome.storage.onChanged.addListener((c) => {
+    if (c.updateInfo) displayVersion();
+  });
+  $("#checkVersion").onclick = async () => {
+    const btn = $("#checkVersion");
+    btn.disabled = true;
+    btn.textContent = "Checking…";
+    try {
+      if (!(await chrome.runtime.sendMessage({ type: "checkUpdate" })))
+        throw Error();
+      await displayVersion();
+      btn.textContent = $("#newVersion").hidden ? "Up to date" : "Check again";
+    } catch {
+      btn.textContent = "Check failed · Retry";
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}

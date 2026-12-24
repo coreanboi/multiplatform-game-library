@@ -190,9 +190,40 @@ async function test() {
     await page.click("#duplicates");
     assert.equal(await page.locator("li").count(), 1);
     assert.equal(await page.locator("li").textContent(), "Portal Steam · GOG");
+    assert.deepEqual(
+      await page
+        .locator("li a")
+        .evaluateAll((nodes) => nodes.map((a) => a.href)),
+      Array(2).fill("https://store.steampowered.com/app/400/"),
+    );
     await page.click("#single");
     assert.equal(await page.locator("li").count(), 1);
     assert.equal(await page.locator("li").textContent(), "Hades Epic Games");
+    const epicLinks = await page
+      .locator("li a")
+      .evaluateAll((nodes) => nodes.map((a) => a.href));
+    assert.equal(epicLinks.length, 2);
+    assert.equal(epicLinks[0], epicLinks[1]);
+    assert.equal(new URL(epicLinks[0]).searchParams.get("q"), "Hades");
+    const browse = await ctx.newPage();
+    for (const ambiguous of [true, false]) {
+      await browse.goto(epicLinks[0]);
+      await browse.setContent(
+        '<a href="/p/hades"><h2>Hades</h2></a><a href="/p/hades-ii"><h2>Hades II</h2></a>' +
+          (ambiguous ? '<a href="/p/other"><h2>Hades</h2></a>' : ""),
+      );
+      await browse.addScriptTag({ path: path + "/match.js" });
+      await browse.addScriptTag({ path: path + "/epic-link.js" });
+      if (ambiguous) {
+        await browse.waitForTimeout(1300);
+        assert.equal(browse.url(), epicLinks[0]);
+        await browse.goto("about:blank");
+      } else
+        await browse.waitForURL("https://store.epicgames.com/en-US/p/hades", {
+          timeout: 5000,
+        });
+    }
+    await browse.close();
     await page.click("#all");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -382,11 +413,7 @@ async function test() {
     assert.equal(await shop.evaluate(() => window.clicks), 2);
     assert.deepEqual(
       await page.locator("#reviewNintendo label").allTextContents(),
-      [
-        "HADES™",
-        "Mystery add-on",
-        "Sunrise: Musical Adventure Pack",
-      ],
+      ["HADES™", "Mystery add-on", "Sunrise: Musical Adventure Pack"],
     );
     await page.getByLabel("Mystery add-on").uncheck();
     await Promise.all([
